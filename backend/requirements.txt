@@ -1,0 +1,25 @@
+# Flask web framework
+flask==3.0.0
+flask-socketio==5.3.5
+flask-cors==4.0.0
+
+# Socket.IO
+python-socketio==5.10.0
+python-engineio==4.8.0
+
+# Environment & utilities
+python-dotenv==1.0.0
+requests==2.31.0
+pydantic==2.5.0
+
+# AI/ML APIs
+assemblyai==0.23.0
+google-generativeai==0.3.2
+
+# Audio processing
+sounddevice==0.4.6
+scipy==1.11.4
+numpy==1.26.3
+
+# WebSocket
+websocket-client==1.6.4

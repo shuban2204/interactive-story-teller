@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Buddy - Interactive Stories for Kids! 📚✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar - Story Categories -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">📚</div>
+                <div class="brand-text">
+                    <h2>Story Buddy</h2>
+                    <p>Magic Stories! ✨</p>
+                </div>
+            </div>
+
+            <nav class="story-categories">
+                <h3>🎭 Choose a Story!</h3>
+                <button class="category-btn" data-text="Tell me an exciting story about brave animals in the jungle!">
+                    <span class="emoji">🦁</span>
+                    <span>Animal Tales</span>
+                </button>
+                <button class="category-btn" data-text="Tell me a magical story about wizards and enchanted castles!">
+                    <span class="emoji">🏰</span>
+                    <span>Magic Adventures</span>
+                </button>
+                <button class="category-btn" data-text="Tell me an amazing story about astronauts exploring space!">
+                    <span class="emoji">🚀</span>
+                    <span>Space Explorers</span>
+                </button>
+                <button class="category-btn" data-text="Tell me a calm and cozy bedtime story!">
+                    <span class="emoji">🌙</span>
+                    <span>Bedtime Stories</span>
+                </button>
+                <button class="category-btn" data-text="Tell me a story about a kid superhero saving the day!">
+                    <span class="emoji">🦸</span>
+                    <span>Superhero Stories</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator-sidebar">
+                    <span id="status-dot-sidebar" class="dot"></span>
+                    <span id="status-text-sidebar">Connecting...</span>
+                </div>
+                <p class="powered-by">Made with 💖 for Kids!</p>
+            </div>
+        </aside>
+
+        <!-- Main Story Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-bar">
+                <div class="header-left">
+                    <h1>📖 Story Buddy</h1>
+                    <p class="subtitle">Your magical storytelling friend!</p>
+                </div>
+                <div class="header-right">
+                    <!-- Language Selector -->
+                    <select id="language-select" class="control-select">
+                        <option value="en">🇺🇸 English</option>
+                        <option value="hi">🇮🇳 हिंदी</option>
+                    </select>
+                    
+                    <!-- Voice Selector -->
+                    <select id="voice-gender" class="control-select">
+                        <option value="female">👩 Female Voice</option>
+                        <option value="male">👨 Male Voice</option>
+                    </select>
+                    
+                    <!-- New Story Button -->
+                    <button id="new-story-btn" class="new-story-btn">
+                        <span>✨</span> New Story
+                    </button>
+                    
+                    <div class="connection-status">
+                        <span id="status-dot" class="status-dot"></span>
+                        <span id="status-text">Connecting...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Story Container -->
+            <div class="story-container">
+                <div id="messages" class="messages-container">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <span class="bounce">📚</span>
+                            <span class="sparkle">✨</span>
+                        </div>
+                        <h2>Welcome to Story Buddy! 🌟</h2>
+                        <p>I'm your magical storytelling friend! Choose a story category from the left, or tell me what kind of story you'd like to hear!</p>
+                        <div class="welcome-features">
+                            <div class="feature">
+                                <span>🎤</span>
+                                <p>Use Your Voice</p>
+                            </div>
+                            <div class="feature">
+                                <span>⌨️</span>
+                                <p>Or Type</p>
+                            </div>
+                            <div class="feature">
+                                <span>🎭</span>
+                                <p>Pick a Story</p>
+                            </div>
+                        </div>
+                        <div class="fun-characters">
+                            <span class="float-anim">🦁</span>
+                            <span class="float-anim delay-1">🏰</span>
+                            <span class="float-anim delay-2">🚀</span>
+                            <span class="float-anim delay-3">🧙</span>
+                            <span class="float-anim delay-4">🦸</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="waveform-section">
+                    <canvas id="waveform" width="800" height="40"></canvas>
+                </div>
+
+                <div class="control-panel">
+                    <div class="mic-section">
+                        <button id="mic-button" class="mic-btn" disabled>
+                            <svg class="mic-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                                <path
+                                    d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                            </svg>
+                        </button>
+                        <p id="mic-status" class="mic-status-text">🎤 Click to speak!</p>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="text-input" class="text-input" placeholder="Tell me a story about..."
+                            autocomplete="off" />
+                        <button id="send-button" class="send-btn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
